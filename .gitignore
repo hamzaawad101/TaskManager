@@ -54,3 +54,8 @@ coverage/
 *.pem
 *.key
 *.cert
+
+
+
+package.json
+package-lock.json
