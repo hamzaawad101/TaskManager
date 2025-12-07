@@ -28,7 +28,7 @@ build/
 .env.production
 .env.test
 config/
-middleware/auth.js
+backend/middleware/
 
 # Cache
 .npm/
