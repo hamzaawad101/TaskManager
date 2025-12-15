@@ -14,7 +14,7 @@ export const createTask = async (req, res) => {
       owner: req.user.id,
     });
     const saved = await task.save();
-    res.status(201).json({ success: true, taks: saved });
+    res.status(201).json({ success: true, tasks: saved });
   } catch (err) {
     res.status(400).json({ success: false, message: err.message });
   }
@@ -24,10 +24,10 @@ export const createTask = async (req, res) => {
 
 export const getTasks = async (req, res) => {
   try {
-    const tasks = await Taks.find({ owner: req.user.id }).sort({
+    const tasks = await Task.find({ owner: req.user.id }).sort({
       createdAt: -1,
     });
-    res.json({ success: true, taks });
+    res.json({ success: true, tasks });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -55,7 +55,7 @@ export const updateTask = async (req, res) => {
     if (data.completed !== undefined) {
       data.completed = data.completed === 'yes' || data.completed === true;
     }
-    const updated = await Task.findByIdAndUpdate(
+    const updated = await Task.findOneAndUpdate(
       { _id: req.params.id, owner: req.user.id },
       data,
       { new: true, runValidators: true }
@@ -75,7 +75,7 @@ export const updateTask = async (req, res) => {
 
 export const deletTask = async (req, res) => {
   try {
-    const deleted = await Task.findByIdAndDelete({
+    const deleted = await Task.findOneAndDelete({
       _id: req.params.id,
       owner: req.user.id,
     });
