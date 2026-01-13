@@ -6,6 +6,8 @@ import SignUp from './components/SignUp';
 import Login from './components/login';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import Profile from './pages/Profile';
+import Navbar from './components/navbar';
 
 const App = () => {
   const navigate = useNavigate();
@@ -40,6 +42,15 @@ const App = () => {
       <Outlet />
     </Layout>
   );
+  const ProfileLayout = ({ user }) => (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar user={user} />
+      <div className="pt-16 p-4">
+        {/* Use Outlet and pass user via context */}
+        <Outlet context={{ user }} />
+      </div>
+    </div>
+  );
 
   return (
     <Routes>
@@ -72,6 +83,19 @@ const App = () => {
       >
         <Route path="/" element={<Dashboard />} />
       </Route>
+
+      <Route
+        element={
+          currentUser ? (
+            <ProfileLayout user={currentUser} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      >
+        <Route path="/profile" element={<Profile />} />
+      </Route>
+
       <Route
         path="*"
         element={<Navigate to={currentUser ? '/' : 'login'} replace />}

@@ -1,6 +1,6 @@
-import { Sparkles } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { Sparkles, Home, Clock, CheckCircle } from 'lucide-react';
 
 const SIDEBAR_DESKTOP =
   'hidden lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col bg-white border-r border-gray-200';
@@ -26,13 +26,24 @@ const menuItems = [
   {
     text: 'Dashboard',
     path: '/dashboard',
-    icon: <Sparkles />,
+    icon: Home,
+    end: true,
+  },
+  {
+    text: 'Pending Tasks',
+    path: '/tasks/pending',
+    icon: Clock,
+  },
+  {
+    text: 'Completed Tasks',
+    path: '/tasks/completed',
+    icon: CheckCircle,
   },
 ];
 
 const Sidebar = ({ user, tasks }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+
   const totalTasks = tasks?.length || 0;
   const completedTasks = tasks?.filter((t) => t.completed).length || 0;
   const productivity =
@@ -45,30 +56,39 @@ const Sidebar = ({ user, tasks }) => {
       document.body.style.overflow = 'auto';
     };
   }, [mobileOpen]);
-  const renderMenuItems = (isMobile = false) => {
-    return (
-      <ul className="space-y-2">
-        {menuItems.map(({ text, path, icon }) => (
-          <li key={text}>
-            <NavLink
-              to={path}
-              className={({ isActive }) =>
-                [
-                  LINK_CLASSES.base,
-                  isActive ? LINK_CLASSES.active : LINK_CLASSES.inactive,
-                  isMobile ? 'justify-start' : 'lg:justify-start',
-                ].join(' ')
-              }
-              onClick={() => setMobileOpen(false)}
-            >
-              <span className={LINK_CLASSES.icon}>{icon}</span>
-              {text}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    );
-  };
+  const renderMenuItems = (isMobile = false) => (
+    <ul className="space-y-2">
+      {menuItems.map(({ text, path, icon: Icon, end }) => (
+        <li key={text}>
+          <NavLink
+            to={path}
+            end={end}
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              [
+                LINK_CLASSES.base,
+                isActive ? LINK_CLASSES.active : LINK_CLASSES.inactive,
+                'justify-start',
+              ].join(' ')
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon
+                  className={`w-4 h-4 flex-shrink-0 ${
+                    isActive ? 'text-white' : 'text-purple-500'
+                  }`}
+                />
+                <span className={isMobile ? 'block' : 'hidden lg:block'}>
+                  {text}
+                </span>
+              </>
+            )}
+          </NavLink>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -94,8 +114,18 @@ const Sidebar = ({ user, tasks }) => {
               <h3 className={PRODUCTIVITY_LABLE}>PRODUCTIVITY</h3>
               <span className={PRODUCTIVITY_BAGDE}>{productivity}%</span>
             </div>
-            <div style={{ width: `${productivity}` }}></div>
+
+            <div className="mt-3">
+              <div className="w-full h-2 bg-purple-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-fuchsia-500 to-purple-600 transition-all duration-500"
+                  style={{ width: `${productivity}%` }}
+                />
+              </div>
+            </div>
           </div>
+
+          {renderMenuItems()}
         </div>
       </div>
     </>
